@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 class ProductController extends GetxController {
-  var quentity = 0.obs;
+  var quentity = 1.obs;
   var colorIndex = 0.obs;
   var totalPrice = 0.obs;
   var subCat = [];
@@ -35,7 +35,7 @@ class ProductController extends GetxController {
   }
 
   quentityDecrease() {
-    if (quentity.value > 0) {
+    if (quentity.value > 1) {
       quentity.value--;
     }
   }
@@ -62,7 +62,7 @@ class ProductController extends GetxController {
 
   resetValue() {
     totalPrice.value = 0;
-    quentity.value = 0;
+    quentity.value = 1;
     colorIndex.value = 0;
   }
 

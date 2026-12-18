@@ -1,10 +1,10 @@
-const appname = "MRG Store";
+const appname = "UrbanCart";
 const tagLine = "we add care in electronic product";
 const appversion = "Version 1.0.0";
 const devloper = "Devloped by ";
-const credits = "MRG";
+const credits = "ANSH";
 const email = "Email";
-const emailHint = "mrg@gmail.com";
+const emailHint = "example@gmail.com";
 const password = "Password";
 const passwordHint = "******";
 const retypePassword = "Retype Password";

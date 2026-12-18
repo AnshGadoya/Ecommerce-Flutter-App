@@ -17,7 +17,18 @@ class AuthController extends GetxController {
     UserCredential? userCredential;
     try {
       userCredential = await auth.signInWithEmailAndPassword(
-          email: emailController.text, password: passController.text);
+          email: emailController.text.trim(), password: passController.text);
+      final user = userCredential.user;
+      if (user != null) {
+        final userDoc =
+            await firestore.collection(userController).doc(user.uid).get();
+        if (!userDoc.exists) {
+          await auth.signOut();
+          VxToast.show(context,
+              msg: 'Not a customer account. Please use the Seller app.');
+          return null;
+        }
+      }
     } on FirebaseAuthException catch (e) {
       VxToast.show(context, msg: 'Email or Password is wrong😒');
     }

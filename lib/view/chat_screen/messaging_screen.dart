@@ -5,10 +5,12 @@ import 'package:emart_app/view/chat_screen/chat_screen.dart';
 import 'package:get/get.dart';
 
 class MessageScreen extends StatelessWidget {
-  const MessageScreen({Key? key}) : super(key: key);
+  const MessageScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final uid = currentUser?.uid ?? '';
+
     return Scaffold(
       backgroundColor: whiteColor,
       appBar: AppBar(
@@ -20,8 +22,10 @@ class MessageScreen extends StatelessWidget {
         builder: (context, AsyncSnapshot<QuerySnapshot> snapshot) {
           if (!snapshot.hasData) {
             return const Center(
-                child: CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation(redColor)));
+              child: CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation(redColor),
+              ),
+            );
           } else if (snapshot.data!.docs.isEmpty) {
             return "No Messages yet!"
                 .text
@@ -29,41 +33,52 @@ class MessageScreen extends StatelessWidget {
                 .fontFamily(semibold)
                 .makeCentered();
           } else {
-            var data = snapshot.data!.docs;
+            final data = List<QueryDocumentSnapshot>.from(snapshot.data!.docs);
+            data.sort((a, b) {
+              final aTs = (a.data() as Map)['created_on'];
+              final bTs = (b.data() as Map)['created_on'];
+              if (aTs is Timestamp && bTs is Timestamp) {
+                return bTs.compareTo(aTs);
+              }
+              return 0;
+            });
+
             return Padding(
               padding: const EdgeInsets.all(8.0),
-              child: Column(
-                children: [
-                  Expanded(
-                      child: ListView.builder(
-                    itemCount: data.length,
-                    itemBuilder: (BuildContext context, int index) {
-                      return Card(
-                        child: ListTile(
-                          onTap: () {
-                            Get.to(() => const ChatScreen(), arguments: [
-                              data[index]['freind_name'],
-                              data[index]['toId']
-                            ]);
-                          },
-                          leading: const CircleAvatar(
-                            child: Icon(
-                              Icons.person,
-                              color: whiteColor,
-                            ),
-                            backgroundColor: redColor,
-                          ),
-                          title: "${data[index]['freind_name']}"
-                              .text
-                              .fontFamily(semibold)
-                              .color(darkFontGrey)
-                              .make(),
-                          subtitle: "${data[index]['last_msg']}".text.make(),
+              child: ListView.builder(
+                itemCount: data.length,
+                itemBuilder: (BuildContext context, int index) {
+                  final doc = data[index];
+                  final map = doc.data() as Map<String, dynamic>;
+                  final usersMap = map['users'] as Map? ?? {};
+                  final otherId = usersMap.keys
+                      .firstWhere((k) => k != uid, orElse: () => '');
+                  final friendName =
+                      (map['freind_name'] ?? 'Seller').toString();
+
+                  return Card(
+                    child: ListTile(
+                      onTap: () {
+                        Get.to(
+                          () => const ChatScreen(),
+                          arguments: [friendName, otherId, doc.id],
+                        );
+                      },
+                      leading: const CircleAvatar(
+                        backgroundColor: redColor,
+                        child: Icon(
+                          Icons.person,
+                          color: whiteColor,
                         ),
-                      );
-                    },
-                  ))
-                ],
+                      ),
+                      title: friendName.text
+                          .fontFamily(semibold)
+                          .color(darkFontGrey)
+                          .make(),
+                      subtitle: "${map['last_msg'] ?? ''}".text.make(),
+                    ),
+                  );
+                },
               ),
             );
           }

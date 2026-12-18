@@ -4,65 +4,93 @@ import 'package:emart_app/controller/home_controlller.dart';
 import 'package:get/get.dart';
 
 class ChatController extends GetxController {
+  final chats = firestore.collection(chatsCollection);
+
+  late final String freindName;
+  late final String freindId;
+  late final String senderName;
+  late final String currentId;
+
+  final msgController = TextEditingController();
+
+  var chatDocId = ''.obs;
+  var isLoading = false.obs;
+
   @override
   void onInit() {
-    getChatId();
     super.onInit();
-  }
-
-  var chats = firestore.collection(chatsCollection);
-
-  var freindName = Get.arguments[0];
-  var freindId = Get.arguments[1];
-
-  var senderName = Get.find<HomeController>().userName;
-  var currentId = currentUser!.uid;
-
-  var msgController = TextEditingController();
-
-  dynamic chatDocId;
-  var isLoading = false.obs;
-  getChatId() async {
-    isLoading(true);
-    await chats
-        .where('users', isEqualTo: {freindId: null, currentId: null})
-        .limit(1)
-        .get()
-        .then((QuerySnapshot snapshot) {
-          if (snapshot.docs.isNotEmpty) {
-            chatDocId = snapshot.docs.single.id;
-          } else {
-            chats.add({
-              'created_on': null,
-              'last_msg': '',
-              'users': {freindId: null, currentId: null},
-              'toId': '',
-              'fromId': '',
-              'freind_name': freindName,
-              'sender_name': senderName,
-            }).then((value) {
-              {
-                chatDocId = value.id;
-              }
-            });
-          }
-        });
-    isLoading(false);
-  }
-
-  sendMsg(String msg) async {
-    if (msg.trim().isNotEmpty) {
-      chats.doc(chatDocId).update({
-        'created_on': FieldValue.serverTimestamp(),
-        'last_msg': msg,
-        'toId': freindId,
-        'fromId': currentId,
-      });
-      chats.doc(chatDocId).collection(messagesCollection).doc().set({
-        'created_on': FieldValue.serverTimestamp(),
-        'msg': msg,
-        'uid': currentId,
-      });
+    final args = Get.arguments;
+    if (args is List && args.length >= 2) {
+      freindName = (args[0] ?? 'Seller').toString();
+      freindId = (args[1] ?? '').toString();
+      if (args.length >= 3 && args[2] != null) {
+        chatDocId.value = args[2].toString();
+      }
+    } else {
+      freindName = 'Seller';
+      freindId = '';
     }
+    senderName = Get.isRegistered<HomeController>()
+        ? Get.find<HomeController>().userName
+        : (auth.currentUser?.email?.split('@').first ?? 'Customer');
+    currentId = currentUser?.uid ?? '';
+
+    if (chatDocId.value.isEmpty && freindId.isNotEmpty && currentId.isNotEmpty) {
+      getChatId();
+    }
+  }
+
+  Future<void> getChatId() async {
+    isLoading(true);
+    try {
+      final snapshot = await chats
+          .where('users.$currentId', isEqualTo: null)
+          .get();
+
+      QueryDocumentSnapshot<Map<String, dynamic>>? existing;
+      for (final doc in snapshot.docs) {
+        final users = doc.data()['users'];
+        if (users is Map && users.containsKey(freindId)) {
+          existing = doc;
+          break;
+        }
+      }
+
+      if (existing != null) {
+        chatDocId.value = existing.id;
+      } else {
+        final docRef = await chats.add({
+          'created_on': FieldValue.serverTimestamp(),
+          'last_msg': '',
+          'users': {freindId: null, currentId: null},
+          'toId': freindId,
+          'fromId': currentId,
+          'freind_name': freindName,
+          'sender_name': senderName,
+        });
+        chatDocId.value = docRef.id;
+      }
+    } finally {
+      isLoading(false);
+    }
+  }
+
+  Future<void> sendMsg(String msg) async {
+    final trimmed = msg.trim();
+    if (trimmed.isEmpty || chatDocId.value.isEmpty) return;
+
+    await chats.doc(chatDocId.value).update({
+      'created_on': FieldValue.serverTimestamp(),
+      'last_msg': trimmed,
+      'toId': freindId,
+      'fromId': currentId,
+      'freind_name': freindName,
+      'sender_name': senderName,
+    });
+    await chats.doc(chatDocId.value).collection(messagesCollection).doc().set({
+      'created_on': FieldValue.serverTimestamp(),
+      'msg': trimmed,
+      'uid': currentId,
+    });
   }
 }

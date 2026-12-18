@@ -56,9 +56,10 @@ class FireStoreServices {
   }
 
   static getAllMessage() {
+    final uid = currentUser?.uid ?? '';
     return firestore
         .collection(chatsCollection)
-        .where('fromId', isEqualTo: currentUser!.uid)
+        .where('users.$uid', isEqualTo: null)
         .snapshots();
   }
 

@@ -7,16 +7,15 @@ import 'package:get/get.dart';
 import 'component/chat_controller.dart';
 
 class ChatScreen extends StatelessWidget {
-  const ChatScreen({Key? key}) : super(key: key);
+  const ChatScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    var controller = Get.put(ChatController());
+    final controller = Get.put(ChatController());
     return Scaffold(
       backgroundColor: whiteColor,
       appBar: AppBar(
-        title: "${controller.freindName}"
-            .text
+        title: controller.freindName.text
             .fontFamily(semibold)
             .color(darkFontGrey)
             .make(),
@@ -26,16 +25,19 @@ class ChatScreen extends StatelessWidget {
         child: Column(
           children: [
             Obx(
-              () => controller.isLoading.value
-                  ? const Center(
-                      child: CircularProgressIndicator(
-                        valueColor: AlwaysStoppedAnimation(redColor),
+              () => controller.isLoading.value ||
+                      controller.chatDocId.value.isEmpty
+                  ? const Expanded(
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          valueColor: AlwaysStoppedAnimation(redColor),
+                        ),
                       ),
                     )
                   : Expanded(
                       child: StreamBuilder(
                         stream: FireStoreServices.getMessage(
-                            controller.chatDocId.toString()),
+                            controller.chatDocId.value),
                         builder:
                             (context, AsyncSnapshot<QuerySnapshot> snapshot) {
                           if (!snapshot.hasData) {
@@ -46,21 +48,20 @@ class ChatScreen extends StatelessWidget {
                             );
                           } else if (snapshot.data!.docs.isEmpty) {
                             return Center(
-                              child: "Send a message........"
+                              child: "Send a message..."
                                   .text
                                   .color(darkFontGrey)
                                   .make(),
                             );
                           } else {
                             return ListView(
-                              children: snapshot.data!.docs
-                                  .mapIndexed((currentValue, index) {
-                                var data = snapshot.data!.docs[index];
+                              children: snapshot.data!.docs.map((doc) {
                                 return Align(
-                                    alignment: data["uid"] == currentUser!.uid
-                                        ? Alignment.centerRight
-                                        : Alignment.centerLeft,
-                                    child: senderBubble(data));
+                                  alignment: doc["uid"] == currentUser?.uid
+                                      ? Alignment.centerRight
+                                      : Alignment.centerLeft,
+                                  child: senderBubble(doc),
+                                );
                               }).toList(),
                             );
                           }
@@ -72,26 +73,36 @@ class ChatScreen extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                    child: TextFormField(
-                  controller: controller.msgController,
-                  decoration: const InputDecoration(
-                      border: OutlineInputBorder(
-                          borderSide: BorderSide(color: textfieldGrey)),
-                      focusedBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: textfieldGrey)),
-                      hintText: 'Type a message........'),
-                )),
-                IconButton(
-                    onPressed: () {
-                      controller.sendMsg(controller.msgController.text);
+                  child: TextFormField(
+                    controller: controller.msgController,
+                    textInputAction: TextInputAction.send,
+                    onFieldSubmitted: (val) {
+                      controller.sendMsg(val);
                       controller.msgController.clear();
                     },
-                    icon: const Icon(
-                      Icons.send,
-                      color: redColor,
-                    ))
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(
+                        borderSide: BorderSide(color: textfieldGrey),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: textfieldGrey),
+                      ),
+                      hintText: 'Type a message...',
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () {
+                    controller.sendMsg(controller.msgController.text);
+                    controller.msgController.clear();
+                  },
+                  icon: const Icon(
+                    Icons.send,
+                    color: redColor,
+                  ),
+                ),
               ],
-            ).box.height(80).margin(EdgeInsets.only(bottom: 8)).make()
+            ).box.height(80).margin(const EdgeInsets.only(bottom: 8)).make(),
           ],
         ),
       ),

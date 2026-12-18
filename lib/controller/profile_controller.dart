@@ -1,14 +1,13 @@
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:emart_app/consts/consts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path/path.dart';
 
 class ProfileController extends GetxController {
   var profileImg = ''.obs;
@@ -21,7 +20,9 @@ class ProfileController extends GetxController {
     try {
       final image = await ImagePicker().pickImage(
         source: ImageSource.gallery,
-        imageQuality: 70,
+        imageQuality: 35,
+        maxWidth: 512,
+        maxHeight: 512,
       );
 
       if (image == null) return;
@@ -32,11 +33,8 @@ class ProfileController extends GetxController {
   }
 
   uploadImage() async {
-    var filename = basename(profileImg.value);
-    var destination = 'images/${currentUser!.uid}/$filename';
-    Reference ref = FirebaseStorage.instance.ref().child(destination);
-    await ref.putFile(File(profileImg.value));
-    profileImgLink = await ref.getDownloadURL();
+    final bytes = await File(profileImg.value).readAsBytes();
+    profileImgLink = 'data:image/jpeg;base64,${base64Encode(bytes)}';
   }
 
   updateProfile({name, password, imgUrl}) async {

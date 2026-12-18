@@ -2,6 +2,7 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:emart_app/Widget_common/product_card.dart';
 import 'package:emart_app/consts/consts.dart';
+import 'package:emart_app/controller/address_controller.dart';
 import 'package:emart_app/controller/home_controlller.dart';
 import 'package:emart_app/firebase/services/firestore_services.dart';
 import 'package:emart_app/view/home_Screen/cart/cart.dart';
@@ -9,6 +10,7 @@ import 'package:emart_app/view/home_Screen/category/category.dart';
 import 'package:emart_app/view/home_Screen/category/category_detail.dart';
 import 'package:emart_app/view/home_Screen/category/item_detail.dart';
 import 'package:emart_app/view/home_Screen/home_screen/search_screen.dart';
+import 'package:emart_app/view/home_Screen/profile/saved_addresses_screen.dart';
 import 'package:get/get.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shimmer/shimmer.dart';
@@ -23,6 +25,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final HomeController controller = Get.put(HomeController());
+  final AddressController addressController = Get.put(AddressController());
   final ValueNotifier<int> _bannerIndex = ValueNotifier<int>(0);
 
   static const _heroBanners = [
@@ -95,35 +98,50 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Deliver to',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
+                      child: GestureDetector(
+                        onTap: () => Get.to(() => SavedAddressesScreen()),
+                        behavior: HitTestBehavior.opaque,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Deliver to',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          Row(
-                            children: [
-                              Text(
-                                controller.userName.isNotEmpty
-                                    ? controller.userName
-                                    : appname,
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w800,
+                            const SizedBox(height: 2),
+                            Row(
+                              children: [
+                                Icon(
+                                  LucideIcons.mapPin,
+                                  size: 15,
+                                  color: colorScheme.primary,
                                 ),
-                              ),
-                              const SizedBox(width: 4),
-                              Icon(
-                                LucideIcons.chevronDown,
-                                size: 16,
-                                color: colorScheme.onSurface,
-                              ),
-                            ],
-                          ),
-                        ],
+                                const SizedBox(width: 5),
+                                Flexible(
+                                  child: Obx(
+                                    () => Text(
+                                      addressController.shortDisplayAddress,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style:
+                                          theme.textTheme.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Icon(
+                                  LucideIcons.chevronDown,
+                                  size: 16,
+                                  color: colorScheme.onSurface,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     Material(
