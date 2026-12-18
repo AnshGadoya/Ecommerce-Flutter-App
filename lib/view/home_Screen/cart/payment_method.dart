@@ -89,7 +89,7 @@ class _PaymentMehtodsState extends State<PaymentMehtods> {
         'contact': controller.phoneController.text.isNotEmpty
             ? controller.phoneController.text
             : '7589562359',
-        'email': currentUser?.email ?? 'mrg35590@gmail.com',
+        'email': currentUser?.email ?? 'urbanCart@gmail.com',
       },
     };
 
