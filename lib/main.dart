@@ -28,14 +28,9 @@ class _MyAppState extends State<MyApp> {
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
       title: appname,
-      theme: ThemeData(
-          useMaterial3: true,
-          scaffoldBackgroundColor: Colors.transparent,
-          appBarTheme: const AppBarTheme(
-              backgroundColor: Colors.transparent,
-              elevation: 0.0,
-              iconTheme: IconThemeData(color: darkFontGrey)),
-          fontFamily: regular),
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
       home: const SplashScreen(),
     );
   }

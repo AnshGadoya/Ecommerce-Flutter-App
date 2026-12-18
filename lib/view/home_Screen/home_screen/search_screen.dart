@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:emart_app/Widget_common/app_cached_image.dart';
 import 'package:emart_app/consts/consts.dart';
 import 'package:emart_app/firebase/services/firestore_services.dart';
 import 'package:get/get.dart';
@@ -47,10 +48,12 @@ class SearchScreen extends StatelessWidget {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Image.network(
-                        filter[index]['p_images'][0],
+                      AppCachedImage(
+                        imageUrl: filter[index]['p_images'][0],
+                        width: 150,
+                        height: 150,
                         fit: BoxFit.cover,
-                      ).box.size(150, 150).make(),
+                      ),
                       const Spacer(),
                       "${filter[index]['p_name']}"
                           .text

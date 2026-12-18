@@ -1,7 +1,8 @@
 #!/bin/sh
 # This is a generated file; do not edit or check into version control.
-export "FLUTTER_ROOT=F:\Chrome\flutter_windows_3.7.12-stable\flutter"
-export "FLUTTER_APPLICATION_PATH=F:\Microsoft Edge\Android_studio_project\e_commerce\e_commerce"
+export "FLUTTER_ROOT=/opt/homebrew/share/flutter"
+export "FLUTTER_APPLICATION_PATH=/Users/apple/Projects/ItsDemo/Ecom-flutter/Ecommerce-Flutter-App"
+export "FLUTTER_FRAMEWORK_SWIFT_PACKAGE_PATH=/Users/apple/Projects/ItsDemo/Ecom-flutter/Ecommerce-Flutter-App/macos/Flutter/ephemeral/Packages/.packages/FlutterFramework"
 export "COCOAPODS_PARALLEL_CODE_SIGN=true"
 export "FLUTTER_BUILD_DIR=build"
 export "FLUTTER_BUILD_NAME=1.0.0"

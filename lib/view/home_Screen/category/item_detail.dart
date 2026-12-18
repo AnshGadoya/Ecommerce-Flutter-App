@@ -4,6 +4,7 @@ import 'package:emart_app/controller/product_controller.dart';
 import 'package:emart_app/firebase/services/firestore_services.dart';
 import 'package:emart_app/view/chat_screen/chat_screen.dart';
 import 'package:get/get.dart';
+import 'package:emart_app/Widget_common/app_cached_image.dart';
 import '../../../Widget_common/commonButton.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -72,8 +73,8 @@ class ItemDetails extends StatelessWidget {
                         aspectRatio: 16 / 9,
                         viewportFraction: 1.0,
                         itemBuilder: (context, index) {
-                          return Image.network(
-                            data['p_images'][index],
+                          return AppCachedImage(
+                            imageUrl: data['p_images'][index],
                             width: double.infinity,
                             fit: BoxFit.fill,
                           );
@@ -365,9 +366,9 @@ class ItemDetails extends StatelessWidget {
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            Image.network(
-                                              featureddata[index]['p_images']
-                                                  [0],
+                                            AppCachedImage(
+                                              imageUrl: featureddata[index]
+                                                  ['p_images'][0],
                                               width: 150,
                                               height: 130,
                                               fit: BoxFit.cover,
