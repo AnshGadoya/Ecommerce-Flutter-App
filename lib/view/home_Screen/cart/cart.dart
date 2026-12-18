@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:emart_app/Widget_common/app_cached_image.dart';
 import 'package:emart_app/consts/consts.dart';
 import 'package:emart_app/firebase/services/firestore_services.dart';
+import 'package:emart_app/view/auth_screen/login_screen.dart';
 import 'package:emart_app/view/home_Screen/cart/component/cart_controller.dart';
 import 'package:emart_app/view/home_Screen/cart/shipping_screen.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -40,6 +41,65 @@ class CartScreen extends StatelessWidget {
     final stepperBg =
         isDark ? const Color(0xFF232834) : const Color(0xFFF6F2EE);
     final canPop = Navigator.canPop(context);
+
+    if (currentUser == null) {
+      return Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg,
+                canPop ? AppSpacing.lg : 96,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      color: colorScheme.primary.withValues(alpha: 0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      LucideIcons.shoppingBag,
+                      size: 32,
+                      color: colorScheme.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Please login',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Sign in to view your cart and place orders.',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                      shape: const StadiumBorder(),
+                    ),
+                    onPressed: () => Get.to(() => const LoginScreen()),
+                    child: const Text('Login'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       body: SafeArea(

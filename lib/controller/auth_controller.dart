@@ -10,7 +10,7 @@ class AuthController extends GetxController {
 
   var isLoading = false.obs;
   var passController = TextEditingController();
-  var emailController = TextEditingController();
+  var emailController = TextEditingController(text: 'anup@gmail.com');
 
   get nameController => null;
   Future<UserCredential?> loginMethod({context}) async {
@@ -62,7 +62,10 @@ class AuthController extends GetxController {
   signoutMethod(BuildContext context) async {
     try {
       await auth.signOut();
+      passController.clear();
+      isLoading(false);
     } catch (e) {
+      isLoading(false);
       VxToast.show(context, msg: e.toString());
     }
   }

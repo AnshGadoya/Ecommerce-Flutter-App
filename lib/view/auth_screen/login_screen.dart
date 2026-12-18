@@ -20,6 +20,12 @@ class _LoginScreenState extends State<LoginScreen> {
   final AuthController controller = Get.find<AuthController>();
   bool _obscurePassword = true;
 
+  @override
+  void initState() {
+    super.initState();
+    controller.isLoading(false);
+  }
+
   Future<void> _handleLogin() async {
     FocusScope.of(context).unfocus();
     controller.isLoading(true);

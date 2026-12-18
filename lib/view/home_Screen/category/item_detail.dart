@@ -5,6 +5,7 @@ import 'package:emart_app/Widget_common/product_card.dart';
 import 'package:emart_app/consts/consts.dart';
 import 'package:emart_app/controller/product_controller.dart';
 import 'package:emart_app/firebase/services/firestore_services.dart';
+import 'package:emart_app/view/auth_screen/login_screen.dart';
 import 'package:emart_app/view/chat_screen/chat_screen.dart';
 import 'package:emart_app/view/home_Screen/cart/cart.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
@@ -61,7 +62,91 @@ class _ItemDetailsState extends State<ItemDetails> {
     return fallback;
   }
 
+  void _showLoginPrompt(String actionText) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    showDialog(
+      context: context,
+      builder: (dialogCtx) => Dialog(
+        backgroundColor: colorScheme.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: colorScheme.primary.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  LucideIcons.logIn,
+                  size: 24,
+                  color: colorScheme.primary,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Please login',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Sign in to $actionText.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(46),
+                        shape: const StadiumBorder(),
+                        side: BorderSide(color: colorScheme.outlineVariant),
+                      ),
+                      onPressed: () => Navigator.pop(dialogCtx),
+                      child: const Text('Cancel'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(46),
+                        shape: const StadiumBorder(),
+                      ),
+                      onPressed: () {
+                        Navigator.pop(dialogCtx);
+                        Get.to(() => const LoginScreen());
+                      },
+                      child: const Text('Login'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   void _addToCart() {
+    if (currentUser == null) {
+      _showLoginPrompt('add items to your cart');
+      return;
+    }
     final data = widget.data;
     if (controller.quentity.value > 0) {
       final colors = (data['p_color'] as List?) ?? [];
@@ -222,6 +307,12 @@ class _ItemDetailsState extends State<ItemDetails> {
                                               ? colorScheme.primary
                                               : colorScheme.onSurfaceVariant,
                                           onTap: () {
+                                            if (currentUser == null) {
+                                              _showLoginPrompt(
+                                                'save items to your wishlist',
+                                              );
+                                              return;
+                                            }
                                             if (controller.isFav.value) {
                                               controller.removeFromWishList(
                                                 data.id,
@@ -437,13 +528,21 @@ class _ItemDetailsState extends State<ItemDetails> {
                                     _CircleActionBtn(
                                       icon: LucideIcons.messageCircle,
                                       iconColor: colorScheme.primary,
-                                      onTap: () => Get.to(
-                                        () => const ChatScreen(),
-                                        arguments: [
-                                          resolvedSeller,
-                                          data['vendor_id'],
-                                        ],
-                                      ),
+                                      onTap: () {
+                                        if (currentUser == null) {
+                                          _showLoginPrompt(
+                                            'chat with the seller',
+                                          );
+                                          return;
+                                        }
+                                        Get.to(
+                                          () => const ChatScreen(),
+                                          arguments: [
+                                            resolvedSeller,
+                                            data['vendor_id'],
+                                          ],
+                                        );
+                                      },
                                     ),
                                   ],
                                 ),
